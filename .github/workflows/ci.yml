@@ -1,0 +1,63 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ubuntu:
+    name: ubuntu ${{ matrix.os }} / python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04      # distro libvips floor
+            python: "3.9"
+          - os: ubuntu-26.04      # pinned: "8.18.0 on Ubuntu 26.04" in the docs depends on it
+            python: "3.13"
+    env:
+      CI: "1"
+      CI_RUBY: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          ruby-version: "3.3"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+      - name: Install libvips
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvips-dev libvips-tools fonts-dejavu-core pkg-config
+          # newest job also gets libheif's encoder plugins (AVIF/HEIC writing); the floor job tests the path without them
+          if [ "${{ matrix.os }}" = "ubuntu-26.04" ]; then sudo apt-get install -y --no-install-recommends libheif-plugin-aomenc libheif-plugin-x265; fi
+          vips --version
+      - name: Install Python and Ruby bindings
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyvips numpy
+          python -c "import pyvips; print('pyvips', pyvips.__version__, 'API mode', pyvips.API_mode, 'libvips', pyvips.version(0), pyvips.version(1), pyvips.version(2))"
+          gem install --no-document ruby-vips image_processing
+      - name: Doctor
+        run: python scripts/_contract.py doctor
+      - name: Tests
+        run: python tests/run_tests.py -v
+      - name: Release check (pack, install, smoke test)
+        run: SKIP_SUITE=1 bash tests/release_check.sh

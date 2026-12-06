@@ -1,0 +1,41 @@
+name: macos
+
+# macOS runners queue for a long time on this private repo (over 15 min without a runner in the
+# first CI run) and block the whole run's logs, so they live in their own workflow:
+# run on demand and weekly. The maintainer also runs the suite on macOS locally.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macos / python 3.13
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install libvips
+        run: |
+          brew install vips
+          vips --version
+      - name: Install pyvips
+        run: python -m pip install pyvips numpy
+      - name: Monospace font not installed on the OS (for the --fontfile regression test)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/JetBrainsMono.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+          echo "LIBVIPS_SKILL_TEST_MONO_FONT=$RUNNER_TEMP/JetBrainsMono.ttf" >> "$GITHUB_ENV"
+      - name: Doctor
+        run: python scripts/_contract.py doctor
+      - name: Tests
+        run: python tests/run_tests.py -v
