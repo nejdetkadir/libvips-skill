@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "libvips-skill",
+  "description": "libvips-skill as a Claude Code plugin: local image processing with libvips for coding agents.",
+  "owner": {
+    "name": "nejdetkadir",
+    "url": "https://github.com/nejdetkadir"
+  },
+  "plugins": [
+    {
+      "name": "libvips-skill",
+      "description": "Local libvips image processing: thumbnails, conversion, smart crop, watermarks, responsive images, PDF pages, pyramids, comparisons and upload checks, with a machine-readable contract and an MCP server.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

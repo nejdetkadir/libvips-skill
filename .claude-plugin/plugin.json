@@ -1,0 +1,14 @@
+{
+  "name": "libvips-skill",
+  "displayName": "libvips skill",
+  "description": "Image processing for coding agents with local libvips: thumbnails, format conversion (HEIC, AVIF, WebP, JPEG XL), smart crop, watermarks, responsive images, PDF pages, deep-zoom pyramids, comparisons and upload checks. Tools with a machine-readable contract and an MCP server. No cloud, no API keys.",
+  "version": "0.1.0",
+  "author": {
+    "name": "nejdetkadir",
+    "url": "https://github.com/nejdetkadir"
+  },
+  "homepage": "https://github.com/nejdetkadir/libvips-skill",
+  "repository": "https://github.com/nejdetkadir/libvips-skill",
+  "license": "MIT",
+  "keywords": ["libvips", "vips", "pyvips", "image-processing", "thumbnail", "webp", "avif", "heic", "agent-skill", "claude-code", "mcp"]
+}
