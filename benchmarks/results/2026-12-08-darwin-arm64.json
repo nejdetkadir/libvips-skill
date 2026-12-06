@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-08",
+  "libvips": "8.19.0",
+  "pyvips": "3.2.0",
+  "vips_cli": "vips-8.19.0",
+  "machine": {
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "cpu": "Apple M2",
+    "cpus": 8
+  },
+  "runs_per_command": 5,
+  "input": "8000x6000 sRGB JPEG Q85 from perlin(cell_size=300, seed=1), baseline and progressive",
+  "timings": {
+    "vips resize 0.1": {
+      "median_seconds": 0.14,
+      "median_peak_rss_mb": 95.5,
+      "runs": [
+        {
+          "seconds": 0.15,
+          "peak_rss_bytes": 100253696
+        },
+        {
+          "seconds": 0.14,
+          "peak_rss_bytes": 100139008
+        },
+        {
+          "seconds": 0.14,
+          "peak_rss_bytes": 100319232
+        },
+        {
+          "seconds": 0.14,
+          "peak_rss_bytes": 100106240
+        },
+        {
+          "seconds": 0.14,
+          "peak_rss_bytes": 100139008
+        }
+      ]
+    },
+    "vips thumbnail 800": {
+      "median_seconds": 0.09,
+      "median_peak_rss_mb": 42.4,
+      "runs": [
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44613632
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44498944
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44417024
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44449792
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44630016
+        }
+      ]
+    },
+    "vipsthumbnail -s 800": {
+      "median_seconds": 0.09,
+      "median_peak_rss_mb": 42.6,
+      "runs": [
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44580864
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44679168
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44662784
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44695552
+        },
+        {
+          "seconds": 0.09,
+          "peak_rss_bytes": 44679168
+        }
+      ]
+    },
+    "vipsthumbnail -s 800 (progressive input)": {
+      "median_seconds": 0.2,
+      "median_peak_rss_mb": 179.6,
+      "runs": [
+        {
+          "seconds": 0.21,
+          "peak_rss_bytes": 188301312
+        },
+        {
+          "seconds": 0.2,
+          "peak_rss_bytes": 188252160
+        },
+        {
+          "seconds": 0.2,
+          "peak_rss_bytes": 188317696
+        },
+        {
+          "seconds": 0.21,
+          "peak_rss_bytes": 188317696
+        },
+        {
+          "seconds": 0.2,
+          "peak_rss_bytes": 188399616
+        }
+      ]
+    },
+    "vipsthumbnail -s 800 --linear": {
+      "median_seconds": 0.27,
+      "median_peak_rss_mb": 254.2,
+      "runs": [
+        {
+          "seconds": 0.31,
+          "peak_rss_bytes": 266502144
+        },
+        {
+          "seconds": 0.27,
+          "peak_rss_bytes": 266534912
+        },
+        {
+          "seconds": 0.27,
+          "peak_rss_bytes": 239288320
+        },
+        {
+          "seconds": 0.29,
+          "peak_rss_bytes": 267649024
+        },
+        {
+          "seconds": 0.27,
+          "peak_rss_bytes": 267141120
+        }
+      ]
+    }
+  },
+  "encoded_sizes_input": "thumbnail of the same JPEG to 800x533",
+  "encoded_sizes_bytes": {
+    "jpeg Q75": 36663,
+    "jpeg Q82 optimize_coding": 38875,
+    "webp Q80": 17194,
+    "avif Q50": 7091,
+    "heic Q50": 10269,
+    "jxl Q75": 10597,
+    "png compression 9": 281890,
+    "png palette": 221790
+  },
+  "script": "tools/bench.py"
+}
