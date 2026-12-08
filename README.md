@@ -12,6 +12,7 @@ checks and compares images with [libvips](https://www.libvips.org), then verifie
 No cloud · No API keys · Images never leave your machine.
 
 [![tests](https://github.com/nejdetkadir/libvips-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/nejdetkadir/libvips-skill/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/libvips-skill)](https://www.npmjs.com/package/libvips-skill)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![libvips 8.15 | 8.18 | 8.19](https://img.shields.io/badge/libvips-8.15%20%7C%208.18%20%7C%208.19-informational)
 ![python 3.9+](https://img.shields.io/badge/python-3.9%2B-informational)
@@ -132,10 +133,10 @@ Each output is re-opened with libvips before success is reported.
 | Codex | `node bin/install.js --codex` → `~/.agents/skills/libvips-skill` (Codex reads `$HOME/.agents/skills`: [docs](https://developers.openai.com/codex/skills)) | installer tested; pickup by Codex not tested |
 | All three / project / custom | `--all` · `--project` (`./.claude/skills`) · `--dir PATH` · `--uninstall` · `--dry-run` | tested |
 | Symlink a dev checkout | `ln -s "$PWD/libvips-skill" ~/.claude/skills/libvips-skill` | used by the maintainer |
-| Claude Code plugin | `claude plugin marketplace add nejdetkadir/libvips-skill` then `claude plugin install libvips-skill@libvips-skill` | manifest passes `claude plugin validate`; install from GitHub not tested yet |
+| Claude Code plugin | `claude plugin marketplace add nejdetkadir/libvips-skill` then `claude plugin install libvips-skill@libvips-skill` | tested 2026-12-08: installs from GitHub (isolated `CLAUDE_CONFIG_DIR`), `claude plugin details` lists 1 skill, ~163 tokens always-on |
 | Gemini CLI | `gemini extensions install https://github.com/nejdetkadir/libvips-skill` (extensions expose `skills/<name>/SKILL.md`: [docs](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md)) | not tested |
 | MCP | `python3 mcp/server.py` (see above) | tested (MCP tests) |
-| npm | `npx libvips-skill [--cursor\|--codex\|…]`, `npx libvips-skill doctor`, `npx -y libvips-skill mcp` | tested after the 0.1.0 release |
+| npm | `npx libvips-skill [--cursor\|--codex\|…]`, `npx libvips-skill doctor`, `npx -y libvips-skill mcp` | tested 2026-12-08 against the published package in a clean HOME and npm cache (install, `doctor`, MCP `initialize` + 17 tools) |
 
 The installer copies the runtime (`SKILL.md`, `scripts/`, `references/`, `mcp/`, `package.json`,
 `LICENSE`, `README.md`), installs atomically, and refuses to replace a symlink (your dev checkout)
