@@ -36,13 +36,12 @@ the libvips docs or source, or a recorded measurement ([benchmarks/results](benc
 ## Quick start
 
 ```sh
-brew install vips                     # Debian/Ubuntu: apt install libvips-tools   (Python 3.9+ too)
-git clone https://github.com/nejdetkadir/libvips-skill
-node libvips-skill/bin/install.js     # copies the skill into ~/.claude/skills/libvips-skill
-python3 ~/.claude/skills/libvips-skill/scripts/_contract.py doctor   # what your libvips supports
+brew install vips          # Debian/Ubuntu: apt install libvips-tools   (Python 3.9+ too)
+npx libvips-skill          # copies the skill into ~/.claude/skills/libvips-skill
+npx libvips-skill doctor   # what your libvips supports
 ```
 
-`npx libvips-skill` will do the same once the package is published to npm (it is not yet).
+From a clone instead: `git clone https://github.com/nejdetkadir/libvips-skill && node libvips-skill/bin/install.js`.
 
 Then talk to your agent:
 
@@ -116,7 +115,7 @@ Each output is re-opened with libvips before success is reported.
 }
 ```
 
-  After the first npm release: `"command": "npx", "args": ["-y", "libvips-skill", "mcp"]`.
+  Or without a clone: `"command": "npx", "args": ["-y", "libvips-skill", "mcp"]`.
 - **References an agent can trust**: [recipes](references/recipes.md) (pyvips + CLI for ~20 task
   families), [gotchas](references/gotchas.md) (each reproduced), [formats](references/formats.md),
   [concepts](references/concepts.md), [security & performance](references/security-performance.md),
@@ -136,7 +135,7 @@ Each output is re-opened with libvips before success is reported.
 | Claude Code plugin | `claude plugin marketplace add nejdetkadir/libvips-skill` then `claude plugin install libvips-skill@libvips-skill` | manifest passes `claude plugin validate`; install from GitHub not tested yet |
 | Gemini CLI | `gemini extensions install https://github.com/nejdetkadir/libvips-skill` (extensions expose `skills/<name>/SKILL.md`: [docs](https://github.com/google-gemini/gemini-cli/blob/main/docs/extensions/reference.md)) | not tested |
 | MCP | `python3 mcp/server.py` (see above) | tested (MCP tests) |
-| npm | `npx libvips-skill [--cursor\|--codex\|…]`, `npx -y libvips-skill mcp` | after the first npm release |
+| npm | `npx libvips-skill [--cursor\|--codex\|…]`, `npx libvips-skill doctor`, `npx -y libvips-skill mcp` | tested after the 0.1.0 release |
 
 The installer copies the runtime (`SKILL.md`, `scripts/`, `references/`, `mcp/`, `package.json`,
 `LICENSE`, `README.md`), installs atomically, and refuses to replace a symlink (your dev checkout)
