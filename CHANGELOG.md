@@ -8,6 +8,18 @@ All notable changes to this project are documented here. The format follows
 
 (nothing yet)
 
+## 0.1.2 - 2026-12-08
+
+### Fixed
+
+- The "libvips/pyvips missing" hint (exit 127) now gives install steps that work on a fresh
+  machine: `libvips-tools` on Debian/Ubuntu (the old hint named `libvips42`, which no longer
+  exists on Ubuntu 24.04+), and uv or a virtualenv for pyvips instead of a plain
+  `pip install pyvips`, which Ubuntu/Debian and Homebrew Pythons refuse (PEP 668). Found by
+  installing with `npx skills add nejdetkadir/libvips-skill` on a clean Ubuntu 26.04.
+- README requirements and `references/bindings.md` / `references/gotchas.md` describe the same
+  install path.
+
 ## 0.1.1 - 2026-12-08
 
 ### Changed

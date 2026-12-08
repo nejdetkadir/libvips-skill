@@ -1,6 +1,6 @@
 {
   "name": "libvips-skill",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Image processing for coding agents with local libvips: thumbnails, format conversion, smart crop, watermarks, responsive images, PDF pages, deep-zoom pyramids, comparisons and upload checks. A skill with a machine-readable contract and an MCP server for Claude Code, Cursor, Codex and Gemini CLI. No cloud, no API keys.",
   "keywords": ["libvips", "vips", "pyvips", "image-processing", "thumbnail", "webp", "avif", "agent-skill", "claude-code", "cursor", "codex", "gemini-cli", "mcp", "mcp-server"],
   "license": "MIT",

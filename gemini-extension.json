@@ -1,5 +1,5 @@
 {
   "name": "libvips-skill",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Image processing for coding agents with local libvips: thumbnails, format conversion, smart crop, watermarks, responsive images, PDF pages, deep-zoom pyramids, comparisons and upload checks. No cloud, no API keys."
 }
