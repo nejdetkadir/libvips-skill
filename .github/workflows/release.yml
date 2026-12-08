@@ -45,12 +45,17 @@ jobs:
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "tag $GITHUB_REF_NAME does not match package.json version $version"; exit 1
           fi
-      - name: Version not already on npm
+      - name: Skip if this version is already on npm
+        id: check
         run: |
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
           if npm view "$name@$version" version >/dev/null 2>&1; then
-            echo "$name@$version is already published"; exit 1
+            echo "::notice::$name@$version is already on npm (0.1.0 was the one-time manual bootstrap); not publishing"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Publish
+        if: steps.check.outputs.publish == 'true'
         run: npm publish --access public
