@@ -462,27 +462,32 @@ class ManifestDistribution(unittest.TestCase):
         self.assertEqual(pkg["bin"], {"libvips-skill": "bin/install.js"})
 
     def test_release_notes_come_from_the_changelog(self):
-        # runs the exact awk line of release.yml's github-release job, so a tag push cannot
-        # fail on a missing CHANGELOG section and the notes stop at the next version
+        # release.yml's github-release job runs tools/release-notes.sh: a tag push must not fail
+        # on a missing CHANGELOG section, notes stop at the next version, and hard-wrapped lines
+        # are joined (GitHub renders every newline of a release body as <br>)
         workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text()
-        awk = next(l.strip() for l in workflow.splitlines() if l.strip().startswith("awk -v v="))
-        self.assertTrue(awk.endswith("CHANGELOG.md > notes.md"), awk)
-        awk = awk[: -len(" > notes.md")]
+        self.assertIn('tools/release-notes.sh" "$version"', workflow)
+        script = str(ROOT / "tools" / "release-notes.sh")
         version = json.loads((ROOT / "package.json").read_text())["version"]
 
-        def notes(cwd):
-            return subprocess.run(["bash", "-c", f'version={version}; {awk}'], cwd=cwd,
-                                  capture_output=True, text=True, check=True).stdout
+        def notes(cwd, v=version):
+            return subprocess.run(["bash", script, v], cwd=cwd, capture_output=True, text=True)
 
         current = notes(ROOT)
-        self.assertRegex(current, r"\S", f"CHANGELOG.md has no section for {version}")
-        self.assertNotIn("\n## ", current)
+        self.assertEqual(current.returncode, 0, f"CHANGELOG.md has no section for {version}")
+        self.assertNotIn("\n## ", current.stdout)
+        self.assertIn(f"https://www.npmjs.com/package/libvips-skill/v/{version}", current.stdout)
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "CHANGELOG.md").write_text(
-                f"# Changelog\n\n## Unreleased\n\nsoon\n\n## {version} - 2026-01-01\n\n- this one\n\n"
-                f"## 0.0.1 - 2025-01-01\n\n- older\n")
-            self.assertEqual(notes(tmp).strip(), "- this one")
-
+                "# Changelog\n\n## Unreleased\n\nsoon\n\n## 1.2.3 - 2026-01-01\n\nIntro that\nwraps.\n\n"
+                "### Fixed\n\n- one item that\n  wraps here\n- two\n\n## 1.2.2 - 2025-01-01\n\n- older\n")
+            out = notes(tmp, "1.2.3")
+            self.assertEqual(out.returncode, 0, out.stderr)
+            body = out.stdout.split("\n---\n")[0].strip()
+            self.assertEqual(body, "Intro that wraps.\n\n### Fixed\n\n- one item that wraps here\n- two")
+            missing = notes(tmp, "9.9.9")
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn("no section for 9.9.9", missing.stderr)
 
 if __name__ == "__main__":
     unittest.main()

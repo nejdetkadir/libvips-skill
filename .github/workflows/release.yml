@@ -3,7 +3,7 @@ name: release
 # Push a tag vX.Y.Z (matching package.json "version") to publish to npm and create the
 # GitHub release (notes = that version's CHANGELOG.md section).
 # Manual run (workflow_dispatch, input tag) only creates a missing GitHub release for an
-# existing tag; it never publishes to npm.
+# existing tag (or refreshes its notes); it never publishes to npm.
 # Publishing uses npm trusted publishing (OIDC): no npm token is stored in this repository.
 # npm docs: trusted publishing needs npm CLI >= 11.5.1 and Node >= 22.14.0, and the
 # package.json repository.url must match this GitHub repository exactly. Provenance is
@@ -82,24 +82,28 @@ jobs:
       TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      # the workflow's own commit (for tools/release-notes.sh) with full history, so files can
+      # be read from older tags too
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
           persist-credentials: false
-      - name: Create the GitHub release from CHANGELOG.md
+      - name: Create or update the GitHub release from CHANGELOG.md
         run: |
           case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag: $TAG"; exit 1;; esac
-          version=$(node -p "require('./package.json').version")
+          git rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null || { echo "no tag $TAG"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/tagged"
+          git show "$TAG:package.json" > "$RUNNER_TEMP/tagged/package.json"
+          git show "$TAG:CHANGELOG.md" > "$RUNNER_TEMP/tagged/CHANGELOG.md"
+          version=$(node -p "require('$RUNNER_TEMP/tagged/package.json').version")
           if [ "v$version" != "$TAG" ]; then
             echo "tag $TAG does not match package.json version $version"; exit 1
           fi
+          notes="$RUNNER_TEMP/notes.md"
+          (cd "$RUNNER_TEMP/tagged" && "$GITHUB_WORKSPACE/tools/release-notes.sh" "$version") > "$notes"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::notice::release $TAG already exists"; exit 0
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$TAG" --notes-file "$notes"
           fi
-          awk -v v="$version" '$0 ~ "^## "v" " {f=1; next} f && /^## / {exit} f' CHANGELOG.md > notes.md
-          if ! grep -q '[^[:space:]]' notes.md; then
-            echo "CHANGELOG.md has no section for $version"; exit 1
-          fi
-          printf '\n---\nnpm: https://www.npmjs.com/package/libvips-skill/v/%s\n' "$version" >> notes.md
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$TAG" --notes-file notes.md
