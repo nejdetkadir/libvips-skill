@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:          # release.yml runs the same suite before publishing
 
 permissions:
   contents: read

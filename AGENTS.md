@@ -15,4 +15,7 @@ Runtime use of the skill is documented in `SKILL.md`; this file is for maintaini
 - After editing SKILL.md run `python3 tools/build_plugin_skill.py`; after a libvips upgrade run
   `python3 tools/gen-operations-reference.py`.
 - Run `python3 tests/run_tests.py` before finishing; CI runs the same suite on Ubuntu and macOS.
-- Never publish (npm, GitHub releases) by hand.
+- Never publish (npm, GitHub releases) by hand: push a `vX.Y.Z` tag matching `package.json` and
+  `.github/workflows/release.yml` tests and publishes with npm trusted publishing (OIDC, no token).
+  The only manual publish was the one-time bootstrap of 0.1.0 (npm requires the package to exist
+  before a trusted publisher can be added).
