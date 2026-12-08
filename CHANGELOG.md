@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 (nothing yet)
 
+## 0.1.1 - 2026-12-08
+
+### Changed
+
+- First release published from GitHub Actions through npm trusted publishing (OIDC, no stored
+  token), with npm provenance attesting the source repository and commit. The package contents
+  are the same as 0.1.0, which was a one-time manual bootstrap publish (npm requires a package to
+  exist before a trusted publisher can be configured).
+- The release workflow skips publishing when the tagged version is already on npm.
+
 ## 0.1.0 - 2026-12-08
 
 First release.
