@@ -461,6 +461,28 @@ class ManifestDistribution(unittest.TestCase):
         self.assertEqual(market["plugins"][0]["source"], "./")
         self.assertEqual(pkg["bin"], {"libvips-skill": "bin/install.js"})
 
+    def test_release_notes_come_from_the_changelog(self):
+        # runs the exact awk line of release.yml's github-release job, so a tag push cannot
+        # fail on a missing CHANGELOG section and the notes stop at the next version
+        workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text()
+        awk = next(l.strip() for l in workflow.splitlines() if l.strip().startswith("awk -v v="))
+        self.assertTrue(awk.endswith("CHANGELOG.md > notes.md"), awk)
+        awk = awk[: -len(" > notes.md")]
+        version = json.loads((ROOT / "package.json").read_text())["version"]
+
+        def notes(cwd):
+            return subprocess.run(["bash", "-c", f'version={version}; {awk}'], cwd=cwd,
+                                  capture_output=True, text=True, check=True).stdout
+
+        current = notes(ROOT)
+        self.assertRegex(current, r"\S", f"CHANGELOG.md has no section for {version}")
+        self.assertNotIn("\n## ", current)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "CHANGELOG.md").write_text(
+                f"# Changelog\n\n## Unreleased\n\nsoon\n\n## {version} - 2026-01-01\n\n- this one\n\n"
+                f"## 0.0.1 - 2025-01-01\n\n- older\n")
+            self.assertEqual(notes(tmp).strip(), "- this one")
+
 
 if __name__ == "__main__":
     unittest.main()

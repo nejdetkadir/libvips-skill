@@ -16,6 +16,9 @@ Runtime use of the skill is documented in `SKILL.md`; this file is for maintaini
   `python3 tools/gen-operations-reference.py`.
 - Run `python3 tests/run_tests.py` before finishing; CI runs the same suite on Ubuntu and macOS.
 - Never publish (npm, GitHub releases) by hand: push a `vX.Y.Z` tag matching `package.json` and
-  `.github/workflows/release.yml` tests and publishes with npm trusted publishing (OIDC, no token).
+  `.github/workflows/release.yml` tests, publishes with npm trusted publishing (OIDC, no token)
+  and creates the GitHub release from that version's `CHANGELOG.md` section (write the section
+  before tagging; `test_release_notes_come_from_the_changelog` checks it). A missing GitHub
+  release for an existing tag: run the workflow manually with input `tag` (never touches npm).
   The only manual publish was the one-time bootstrap of 0.1.0 (npm requires the package to exist
   before a trusted publisher can be added).
