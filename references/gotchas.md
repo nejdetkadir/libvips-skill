@@ -40,6 +40,15 @@ only the AV1 *decoder* plugin of libheif: reading AVIF works, writing fails with
 `libheif-plugin-x265` (HEIC) to encode. Test for real: `doctor` tries a tiny encode per format
 (`can_encode`), and `responsive.py` drops formats it cannot write from its defaults.
 
+## pip-pep668
+
+**`pip install pyvips` fails with `error: externally-managed-environment`** on Ubuntu/Debian
+system Python (verified on a fresh Ubuntu 26.04 container) and on Homebrew's Python (verified on
+macOS: `pip3 install --dry-run pyvips` → `externally-managed-environment`). Use a virtualenv
+(`python3 -m venv …`; on Debian/Ubuntu `python3 -m venv` itself fails until you
+`apt install python3-venv`), `uv run --with pyvips`, or `pipx`-style isolation. Ubuntu 26.04 has
+no `python3-pyvips` apt package (`apt-cache policy python3-pyvips` shows nothing).
+
 ## pip-build-headers
 
 With `libvips-dev` installed, `pip install pyvips` compiles the faster API-mode extension and

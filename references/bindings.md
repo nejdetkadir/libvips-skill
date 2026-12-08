@@ -11,8 +11,10 @@ blocks need the `ruby-vips` gem, C blocks need `pkg-config vips` and a C compile
 
 ## Python (pyvips)
 
-Install: `pip install pyvips` (uses the system libvips) or `pip install "pyvips[binary]"`
-(bundles a libvips build — verified: libvips 8.18.8, fewer optional formats than Homebrew's).
+Install: `pip install pyvips` inside a virtualenv or project (uses the system libvips), or
+`pip install "pyvips[binary]"` (bundles a libvips build — verified: libvips 8.18.8, fewer optional
+formats than Homebrew's). Outside a venv, Ubuntu/Debian and Homebrew Pythons refuse `pip install`
+(PEP 668, see [gotchas.md#pip-pep668](gotchas.md#pip-pep668)).
 macOS + Homebrew: see [gotchas.md#macos-pyvips-dylib](gotchas.md#macos-pyvips-dylib).
 
 ```python

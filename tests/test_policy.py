@@ -184,7 +184,14 @@ class SharedRuntime(ImageTestCase):
         self.assertEqual(p.returncode, 127, p.stderr)
         doc = json.loads(p.stdout)
         self.assertEqual((doc["error"]["kind"], doc["error"]["code"]), ("missing_tool", "DEPENDENCY_MISSING"))
-        self.assertIn("pip install pyvips", doc["error"]["hint"])
+        hint = doc["error"]["hint"]
+        # advice verified on a fresh Ubuntu 26.04 container: uv works out of the box, a venv needs
+        # python3-venv, plain pip is refused (PEP 668), the library package is pulled in by
+        # libvips-tools (libvips42t64 on Ubuntu 24.04+, so never suggest "libvips42" alone)
+        self.assertIn("astral.sh/uv/install.sh", hint)
+        self.assertIn("python3-venv", hint)
+        self.assertIn("apt install libvips-tools", hint)
+        self.assertNotRegex(hint, r"apt install libvips42(?!t64)")
 
     def test_output_that_does_not_decode_is_kind_output(self):
         bad = self._tmp / "bad.png"

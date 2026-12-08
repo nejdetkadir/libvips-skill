@@ -128,6 +128,7 @@ Each output is re-opened with libvips before success is reported.
 
 | Route | Command | Status |
 |---|---|---|
+| skills CLI ([skills.sh](https://skills.sh)) | `npx skills add nejdetkadir/libvips-skill -g -a claude-code` | tested 2026-12-08 on a fresh Ubuntu 26.04 container: finds 1 skill, copies the whole repo (~1.6 MB) to `~/.claude/skills/libvips-skill`; tools then ran after installing libvips + uv |
 | Claude Code | `node bin/install.js` from a clone → `~/.claude/skills/libvips-skill` | tested (installer tests) |
 | Cursor | `node bin/install.js --cursor` → `~/.cursor/skills/libvips-skill` (Cursor reads `~/.cursor/skills/` and `~/.agents/skills/`: [docs](https://cursor.com/docs/context/skills)) | installer tested; pickup by Cursor not tested |
 | Codex | `node bin/install.js --codex` → `~/.agents/skills/libvips-skill` (Codex reads `$HOME/.agents/skills`: [docs](https://developers.openai.com/codex/skills)) | installer tested; pickup by Codex not tested |
@@ -150,9 +151,13 @@ or an existing directory that is not a libvips-skill install unless you pass `--
   https://github.com/libvips/build-win64-mxe/releases. Optional formats depend on how your libvips
   was built — `doctor` tells you (HEIC/AVIF need libheif, PDF needs poppler, SVG needs librsvg,
   JXL needs libjxl, text needs Pango).
-- **Python 3.9+** with **pyvips**: `pip install pyvips`. If it is missing and
-  [uv](https://docs.astral.sh/uv/) is installed, tools re-run themselves with
-  `uv run --with pyvips` automatically. No libvips at all? `pip install "pyvips[binary]"` bundles one.
+- **Python 3.9+** with **pyvips**. Easiest: install [uv](https://docs.astral.sh/uv/)
+  (`curl -LsSf https://astral.sh/uv/install.sh | sh`) — when pyvips is missing the tools re-run
+  themselves with `uv run --with pyvips`. Or a venv: `python3 -m venv ~/.venvs/libvips &&
+  ~/.venvs/libvips/bin/pip install pyvips` (Debian/Ubuntu need `python3-venv`), then run the tools
+  with that Python. Plain `pip install pyvips` is refused by Ubuntu/Debian and Homebrew Pythons
+  (PEP 668). Verified from scratch on a fresh Ubuntu 26.04 container on 2026-12-08. No libvips at
+  all? The `pyvips[binary]` wheel bundles one.
 - **Node 18+** only for the installer (`bin/install.js`).
 
 Tested: libvips **8.15.1** (Ubuntu 24.04) and **8.18.0** (Ubuntu 26.04) in CI on every push;

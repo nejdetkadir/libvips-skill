@@ -99,6 +99,18 @@ def warn(message: str) -> None:
 # ---------------------------------------------------------------- pyvips bootstrap
 
 _MAC_LIB_DIRS = ["/opt/homebrew/lib", "/usr/local/lib", "/opt/local/lib"]
+
+# Install advice, verified on a fresh Ubuntu 26.04 container and macOS (Homebrew), 2026-12-08:
+# plain `pip install pyvips` is refused by Debian/Ubuntu and Homebrew Pythons (PEP 668,
+# "externally-managed-environment"); `python3 -m venv` needs the python3-venv package on
+# Debian/Ubuntu; `apt install libvips-tools` pulls in the library (libvips42t64 on 24.04+).
+LIBVIPS_INSTALL = ("macOS: brew install vips | Debian/Ubuntu: sudo apt install libvips-tools | "
+                   "Alpine: apk add vips-tools")
+PYVIPS_INSTALL = ("easiest: install uv (curl -LsSf https://astral.sh/uv/install.sh | sh) and run the "
+                  "tool again - it then fetches pyvips by itself; or use a venv: python3 -m venv "
+                  "~/.venvs/libvips && ~/.venvs/libvips/bin/pip install pyvips (Debian/Ubuntu: sudo apt "
+                  "install python3-venv first) and run the tools with ~/.venvs/libvips/bin/python. "
+                  "Plain 'pip install pyvips' is refused by Ubuntu/Debian and Homebrew Pythons (PEP 668)")
 _PYVIPS = None
 
 
@@ -123,8 +135,7 @@ def vips():
             _reexec(uv, [uv, "run", "--quiet", "--no-project", "--with", "pyvips>=2.2",
                          "python", script, *sys.argv[1:]], env)
         die("the Python package 'pyvips' is not installed for " + sys.executable, "missing_tool",
-            hint="pip install pyvips   (or install uv: tools re-run themselves with "
-                 "'uv run --with pyvips'); libvips itself: brew install vips | apt install libvips42")
+            hint=f"{PYVIPS_INSTALL}. libvips itself: {LIBVIPS_INSTALL}")
     except OSError as err:
         # pyvips is installed but cannot dlopen libvips (macOS: Homebrew lib dir not searched)
         if sys.platform == "darwin" and can_reexec and not os.environ.get("_LIBVIPS_SKILL_DYLD"):
@@ -144,8 +155,8 @@ def vips():
                                DYLD_FALLBACK_LIBRARY_PATH=d + (":" + old if old else ""))
                     _reexec(sys.executable, [sys.executable, script, *sys.argv[1:]], env)
         die(f"pyvips cannot load the libvips shared library ({err})", "missing_tool",
-            hint="install libvips: brew install vips | apt install libvips42 | apk add vips; "
-                 "or use the self-contained wheel: pip install 'pyvips[binary]'")
+            hint=f"install libvips: {LIBVIPS_INSTALL}; or the self-contained wheel pyvips[binary] "
+                 "(uv run --with 'pyvips[binary]' python <tool>.py ...)")
     if os.environ.get("LIBVIPS_SKILL_UNTRUSTED"):
         pyvips.block_untrusted_set(True)          # same effect as VIPS_BLOCK_UNTRUSTED
     pyvips.cache_set_max(0)                       # one-shot CLI: the operation cache only costs memory
