@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nejdetkadir/libvips-skill",
+  "title": "libvips-skill",
+  "description": "Local image processing with libvips over stdio: 17 tools. Images stay on this machine.",
+  "repository": {
+    "url": "https://github.com/nejdetkadir/libvips-skill",
+    "source": "github",
+    "id": "1488106367"
+  },
+  "version": "0.1.2",
+  "websiteUrl": "https://github.com/nejdetkadir/libvips-skill",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "libvips-skill",
+      "version": "0.1.2",
+      "transport": { "type": "stdio" },
+      "packageArguments": [ { "type": "positional", "value": "mcp" } ]
+    }
+  ]
+}

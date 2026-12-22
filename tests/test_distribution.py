@@ -461,6 +461,22 @@ class ManifestDistribution(unittest.TestCase):
         self.assertEqual(market["plugins"][0]["source"], "./")
         self.assertEqual(pkg["bin"], {"libvips-skill": "bin/install.js"})
 
+    def test_mcp_registry_manifest(self):
+        # registry.modelcontextprotocol.io: ownership is package.json mcpName == server.json name,
+        # the npm version must be exact, description is capped at 100 characters
+        pkg = json.loads((ROOT / "package.json").read_text())
+        server = json.loads((ROOT / "server.json").read_text())
+        glama = json.loads((ROOT / "glama.json").read_text())
+        self.assertEqual(server["name"], pkg["mcpName"])
+        self.assertEqual(server["name"], "io.github.nejdetkadir/libvips-skill")
+        self.assertLessEqual(len(server["description"]), 100)
+        (npm,) = server["packages"]
+        self.assertEqual((npm["registryType"], npm["identifier"]), ("npm", pkg["name"]))
+        self.assertEqual({server["version"], npm["version"]}, {pkg["version"]})
+        self.assertEqual([a["value"] for a in npm["packageArguments"]], ["mcp"])
+        self.assertIn("mcp/", pkg["files"])
+        self.assertEqual(glama["maintainers"], ["nejdetkadir"])
+
     def test_release_notes_come_from_the_changelog(self):
         # release.yml's github-release job runs tools/release-notes.sh: a tag push must not fail
         # on a missing CHANGELOG section, notes stop at the next version, and hard-wrapped lines

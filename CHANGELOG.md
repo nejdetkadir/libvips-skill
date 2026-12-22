@@ -6,7 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
-(nothing yet)
+### Added
+- MCP registry listing: `server.json` (`io.github.nejdetkadir/libvips-skill`, started as
+  `npx libvips-skill mcp`), `mcpName` in `package.json`, and a release job that publishes the
+  entry after npm. `glama.json` names the maintainer for the Glama directory.
 
 ## 0.1.2 - 2026-12-08
 
