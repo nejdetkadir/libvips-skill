@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+(nothing yet)
+
+## 0.1.3 - 2026-12-22
+
 ### Added
 - MCP registry listing: `server.json` (`io.github.nejdetkadir/libvips-skill`, started as
   `npx libvips-skill mcp`), `mcpName` in `package.json`, and a release job that publishes the
